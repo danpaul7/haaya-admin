@@ -18,7 +18,7 @@ const items = [
   { href: "/ai", label: "AI Usage", icon: Cpu },
   { href: "/admins", label: "Admins", icon: Shield },
   {
-    href: process.env.NEXT_PUBLIC_STATUS_URL ?? "http://localhost:4101/status",
+    href: "https://api.haayanutrition.com/status",
     label: "Service Health",
     icon: HeartPulse,
     external: true,

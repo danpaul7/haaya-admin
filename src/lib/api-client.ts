@@ -16,7 +16,8 @@ import type {
 } from "@/types/api";
 import { ApiError } from "@/lib/api-error";
 
-const API_BASE = process.env.API_BASE_URL ?? "http://localhost:4101";
+// Temporary hardcode for Vercel; switch back to env later.
+const API_BASE = "https://api.haayanutrition.com";
 
 class ApiClient {
   private async request<T>(
