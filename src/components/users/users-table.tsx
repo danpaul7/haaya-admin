@@ -6,11 +6,23 @@ import { PlanBadge, StatusBadge } from "@/components/shared/plan-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatRelative, initials, userName } from "@/lib/utils";
 
-export function UsersTable({ users, hasFilters }: { users: User[]; hasFilters?: boolean }) {
+export function UsersTable({
+  users,
+  hasFilters,
+  showDeletedAt,
+}: {
+  users: User[];
+  hasFilters?: boolean;
+  showDeletedAt?: boolean;
+}) {
   if (users.length === 0) {
     return (
       <div className="rounded-xl border border-border py-16 text-center text-sm text-muted-foreground">
-        {hasFilters ? "No users match these filters." : "No users yet."}
+        {showDeletedAt
+          ? "Trash is empty."
+          : hasFilters
+            ? "No users match these filters."
+            : "No users yet."}
       </div>
     );
   }
@@ -25,7 +37,9 @@ export function UsersTable({ users, hasFilters }: { users: User[]; hasFilters?: 
             <th className="px-4 py-3 font-medium text-muted-foreground">Status</th>
             <th className="hidden px-4 py-3 font-medium text-muted-foreground md:table-cell">Age</th>
             <th className="hidden px-4 py-3 font-medium text-muted-foreground lg:table-cell">Country</th>
-            <th className="px-4 py-3 font-medium text-muted-foreground">Last active</th>
+            <th className="px-4 py-3 font-medium text-muted-foreground">
+              {showDeletedAt ? "Deleted" : "Last active"}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -54,7 +68,9 @@ export function UsersTable({ users, hasFilters }: { users: User[]; hasFilters?: 
               <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
                 {user.profile?.country ?? "—"}
               </td>
-              <td className="px-4 py-3 text-muted-foreground">{formatRelative(user.lastActiveAt)}</td>
+              <td className="px-4 py-3 text-muted-foreground">
+                {formatRelative(showDeletedAt ? user.deletedAt ?? user.updatedAt : user.lastActiveAt)}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -30,7 +30,14 @@ export default async function UsersPage({
   if (!loaded.ok) {
     return (
       <>
-        <Header title="Users" description="Everyone who has joined Haaya Nutrition." />
+        <Header
+          title={params.status === "deleted" ? "Trash" : "Users"}
+          description={
+            params.status === "deleted"
+              ? "Deleted accounts kept for admin review."
+              : "Everyone who has joined Haaya Nutrition."
+          }
+        />
         <PageMotion>
           <div className="p-6">
             <ErrorBanner message={loaded.error} />
@@ -41,6 +48,7 @@ export default async function UsersPage({
   }
 
   const data = loaded.data;
+  const isTrash = params.status === "deleted";
   const totalPages = Math.max(1, Math.ceil(data.total / data.limit));
   const qs = (p: number) => {
     const q = new URLSearchParams();
@@ -54,21 +62,30 @@ export default async function UsersPage({
 
   return (
     <>
-      <Header title="Users" description="Everyone who has joined Haaya Nutrition." />
+      <Header
+        title={isTrash ? "Trash" : "Users"}
+        description={
+          isTrash
+            ? "Deleted accounts kept for admin review. Status shows as Deleted."
+            : "Everyone who has joined Haaya Nutrition. Soft-deleted accounts live in Trash."
+        }
+      />
       <PageMotion>
         <div className="p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{data.total}</span> user
+              <span className="font-medium text-foreground">{data.total}</span>{" "}
+              {isTrash ? "deleted account" : "user"}
               {data.total !== 1 ? "s" : ""}
               {params.plan ? ` on ${params.plan}` : ""}
             </p>
-            <CreateUserDialog accessToken={session.accessToken} />
+            {!isTrash ? <CreateUserDialog accessToken={session.accessToken} /> : null}
           </div>
           <UsersToolbar search={params.search} plan={params.plan} status={params.status} />
           <UsersTable
             users={data.users}
             hasFilters={Boolean(params.search || params.plan || params.status)}
+            showDeletedAt={isTrash}
           />
           {totalPages > 1 && (
             <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">

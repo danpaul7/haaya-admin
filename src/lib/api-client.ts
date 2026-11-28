@@ -11,13 +11,27 @@ import type {
   UpdateSystemSettingsInput,
   UpdateUserInput,
   SystemSettings,
+  ActivePresence,
   User,
   UserDetail,
 } from "@/types/api";
 import { ApiError } from "@/lib/api-error";
 
-// Temporary hardcode for Vercel; switch back to env later.
-const API_BASE = "https://api.haayanutrition.com";
+/**
+ * Resolves API origin from env.
+ * Local default: http://localhost:4101
+ * Production (Vercel): set API_BASE_URL + NEXT_PUBLIC_API_BASE_URL to https://api.haayanutrition.com
+ * NEXT_PUBLIC_* is required for client-component fetches.
+ */
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.API_BASE_URL ||
+  "http://localhost:4101"
+).replace(/\/$/, "");
+
+export function getApiBaseUrl(): string {
+  return API_BASE;
+}
 
 class ApiClient {
   private async request<T>(
@@ -73,6 +87,10 @@ class ApiClient {
 
   async getStats(token: string) {
     return this.request<AdminStats>("/v1/admin/stats", {}, token);
+  }
+
+  async getActivePresence(token: string) {
+    return this.request<ActivePresence>("/v1/admin/presence", {}, token);
   }
 
   async listUsers(

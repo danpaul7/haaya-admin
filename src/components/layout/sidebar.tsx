@@ -12,13 +12,17 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+const statusUrl =
+  process.env.NEXT_PUBLIC_STATUS_URL ||
+  `${(process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4101").replace(/\/$/, "")}/status`;
+
 const items = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/users", label: "Users", icon: Users },
   { href: "/ai", label: "AI Usage", icon: Cpu },
   { href: "/admins", label: "Admins", icon: Shield },
   {
-    href: "https://api.haayanutrition.com/status",
+    href: statusUrl,
     label: "Service Health",
     icon: HeartPulse,
     external: true,

@@ -19,7 +19,8 @@ export type AiUsageFeature =
   | "photo_note"
   | "photo_gap"
   | "parse_log"
-  | "suggest_meals";
+  | "suggest_meals"
+  | "suggest_target";
 
 export const AI_USAGE_FEATURES: AiUsageFeature[] = [
   "chat",
@@ -31,6 +32,7 @@ export const AI_USAGE_FEATURES: AiUsageFeature[] = [
   "photo_gap",
   "parse_log",
   "suggest_meals",
+  "suggest_target",
 ];
 
 export const AI_FEATURE_LABELS: Record<AiUsageFeature, string> = {
@@ -43,6 +45,7 @@ export const AI_FEATURE_LABELS: Record<AiUsageFeature, string> = {
   photo_gap: "Photo gap",
   parse_log: "Parse log",
   suggest_meals: "Suggest meals",
+  suggest_target: "Suggest target",
 };
 
 export interface UserProfile {
@@ -52,6 +55,12 @@ export interface UserProfile {
   weightKg?: number;
   timezone?: string;
   country?: string;
+  phone?: string;
+  location?: string;
+  dateOfBirth?: string;
+  activityLevel?: string;
+  goal?: string;
+  workoutsPerWeek?: number;
 }
 
 export interface MacroTargets {
@@ -74,6 +83,7 @@ export interface User {
   createdAt: string;
   updatedAt: string;
   lastActiveAt?: string;
+  deletedAt?: string;
 }
 
 export interface CreateUserInput {
@@ -289,6 +299,19 @@ export interface SystemSettings {
 
 export interface UpdateSystemSettingsInput {
   maintenanceEnabled: boolean;
+}
+
+export interface ActivePresenceUser {
+  id: string;
+  displayName?: string;
+  email?: string;
+  lastActiveAt: string;
+}
+
+export interface ActivePresence {
+  activeNow: number;
+  windowMinutes: number;
+  users: ActivePresenceUser[];
 }
 
 export interface UpdatePlanInput {

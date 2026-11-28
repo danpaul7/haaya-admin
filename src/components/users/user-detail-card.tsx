@@ -18,6 +18,17 @@ import { ActivityFeed } from "@/components/shared/activity-feed";
 import { apiClient } from "@/lib/api-client";
 import { formatDate, formatRelative, initials, planLabel, userName } from "@/lib/utils";
 
+function ageYearsFromDob(dob?: string) {
+  if (!dob) return undefined;
+  const parsed = new Date(dob.includes("T") ? dob : `${dob}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  const now = new Date();
+  let age = now.getFullYear() - parsed.getFullYear();
+  const m = now.getMonth() - parsed.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < parsed.getDate())) age -= 1;
+  return age >= 0 && age <= 130 ? age : undefined;
+}
+
 export function UserDetailView({ data, accessToken }: { data: UserDetail; accessToken: string }) {
   const router = useRouter();
   const { user, goal, aiUsage, loginActivity, activity } = data;
@@ -26,6 +37,7 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
     displayName: user.displayName ?? "",
     email: user.email ?? "",
     age: user.profile?.age?.toString() ?? "",
+    dateOfBirth: user.profile?.dateOfBirth ?? "",
     gender: user.profile?.gender ?? "",
     heightCm: user.profile?.heightCm?.toString() ?? "",
     weightKg: user.profile?.weightKg?.toString() ?? "",
@@ -50,7 +62,8 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
   const patch = (body: UpdateUserInput) => run(() => apiClient.updateUser(accessToken, user.id, body), "User updated");
 
   const saveProfile = () => {
-    const age = profile.age ? Number(profile.age) : undefined;
+    const age =
+      ageYearsFromDob(profile.dateOfBirth) ?? (profile.age ? Number(profile.age) : undefined);
     const heightCm = profile.heightCm ? Number(profile.heightCm) : undefined;
     const weightKg = profile.weightKg ? Number(profile.weightKg) : undefined;
     return patch({
@@ -58,6 +71,7 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
       email: profile.email.trim() || undefined,
       profile: {
         ...(age ? { age } : {}),
+        ...(profile.dateOfBirth.trim() ? { dateOfBirth: profile.dateOfBirth.trim() } : {}),
         ...(profile.gender.trim() ? { gender: profile.gender.trim() } : {}),
         ...(heightCm ? { heightCm } : {}),
         ...(weightKg ? { weightKg } : {}),
@@ -75,6 +89,16 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
 
   return (
     <div className="space-y-6">
+      {user.status === "deleted" ? (
+        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm">
+          <p className="font-medium text-destructive">This account is deleted</p>
+          <p className="mt-1 text-muted-foreground">
+            It sits in Trash and cannot sign in.
+            {user.deletedAt ? ` Deleted ${formatRelative(user.deletedAt)}.` : ""}
+          </p>
+        </div>
+      ) : null}
+
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-sm md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
           <Avatar className="h-14 w-14">
@@ -91,17 +115,19 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {(["free", "plus", "pro"] as UserPlan[]).map((plan) => (
-            <Button
-              key={plan}
-              size="sm"
-              variant={user.plan === plan ? "teal" : "outline"}
-              disabled={loading || user.plan === plan}
-              onClick={() => patch({ plan })}
-            >
-              {planLabel(plan)}
-            </Button>
-          ))}
+          {user.status !== "deleted"
+            ? (["free", "plus", "pro"] as UserPlan[]).map((plan) => (
+                <Button
+                  key={plan}
+                  size="sm"
+                  variant={user.plan === plan ? "teal" : "outline"}
+                  disabled={loading || user.plan === plan}
+                  onClick={() => patch({ plan })}
+                >
+                  {planLabel(plan)}
+                </Button>
+              ))
+            : null}
           {user.status === "active" ? (
             <Button
               size="sm"
@@ -120,15 +146,40 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
             <Button size="sm" variant="outline" disabled={loading} onClick={() => patch({ status: "active" })}>
               Unsuspend
             </Button>
+          ) : user.status === "deleted" ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={loading}
+              onClick={() =>
+                run(
+                  () => apiClient.updateUser(accessToken, user.id, { status: "active" }),
+                  "Account restored from trash",
+                )
+              }
+            >
+              Restore from trash
+            </Button>
           ) : null}
           {user.status !== "deleted" && (
             <Button
               size="sm"
               variant="destructive"
               disabled={loading}
-              onClick={() => run(() => apiClient.deleteUser(accessToken, user.id), "User deleted", "/users")}
+              onClick={() => {
+                const confirmed = window.confirm(
+                  "Move this account to Trash?\n\nThe member will be signed out immediately. You can still find them under Users → Trash.",
+                );
+                if (confirmed) {
+                  void run(
+                    () => apiClient.deleteUser(accessToken, user.id),
+                    "Account moved to trash",
+                    "/users?status=deleted",
+                  );
+                }
+              }}
             >
-              Delete
+              Move to trash
             </Button>
           )}
         </div>
@@ -170,6 +221,23 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
                     />
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="dateOfBirth">Date of birth</Label>
+                    <Input
+                      id="dateOfBirth"
+                      type="date"
+                      value={profile.dateOfBirth.slice(0, 10)}
+                      onChange={(e) => {
+                        const dob = e.target.value;
+                        const age = ageYearsFromDob(dob);
+                        setProfile((p) => ({
+                          ...p,
+                          dateOfBirth: dob,
+                          age: age != null ? String(age) : p.age,
+                        }));
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-2">
                     <Label htmlFor="age">Age</Label>
                     <Input
                       id="age"
@@ -177,7 +245,9 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
                       min={13}
                       max={100}
                       value={profile.age}
-                      onChange={(e) => setProfile((p) => ({ ...p, age: e.target.value }))}
+                      readOnly
+                      className="bg-muted/40"
+                      title="Derived from date of birth"
                     />
                   </div>
                   <div className="space-y-2">
@@ -229,6 +299,7 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Joined {formatDate(user.createdAt)} · Last active {formatDate(user.lastActiveAt)}
+                  {user.deletedAt ? ` · Deleted ${formatDate(user.deletedAt)}` : ""}
                 </p>
                 <Button size="sm" variant="teal" disabled={loading} onClick={saveProfile}>
                   Save profile

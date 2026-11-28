@@ -16,6 +16,7 @@ const STATUS_CHIPS = [
   { value: "", label: "All statuses" },
   { value: "active", label: "Active" },
   { value: "suspended", label: "Suspended" },
+  { value: "deleted", label: "Trash" },
 ];
 
 function href(base: Record<string, string | undefined>, patch: Record<string, string | undefined>) {

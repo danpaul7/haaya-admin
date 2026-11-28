@@ -12,5 +12,7 @@ export function PlanBadge({ plan }: { plan: UserPlan }) {
 export function StatusBadge({ status }: { status: UserStatus }) {
   const variant =
     status === "active" ? "success" : status === "suspended" ? "warning" : "destructive";
-  return <Badge variant={variant}>{status}</Badge>;
+  const label =
+    status === "active" ? "Active" : status === "suspended" ? "Suspended" : "Deleted";
+  return <Badge variant={variant}>{label}</Badge>;
 }
