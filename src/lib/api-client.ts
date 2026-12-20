@@ -1,14 +1,28 @@
 import type {
   AdminStats,
+  AdminSubscriptionCatalog,
+  AdminSubscriptionPlan,
   AiOverview,
+  TraceExecutionDetail,
+  TraceExecutionFilters,
+  TraceExecutionPage,
+  TraceFailures,
+  TraceOverview,
+  TracePayload,
   CreateAdminInput,
   CreateUserInput,
   PaginatedActivity,
   PaginatedUsers,
   Plan,
+  SellablePlanKey,
+  SubscriptionFeatureCatalogItem,
   UpdateAdminInput,
+  UpdatePlanFeaturesInput,
   UpdatePlanInput,
+  UpdatePlanPricesInput,
+  UpdateSubscriptionPlanInput,
   UpdateSystemSettingsInput,
+  UpdateUsageLimitInput,
   UpdateUserInput,
   SystemSettings,
   ActivePresence,
@@ -198,8 +212,107 @@ class ApiClient {
     );
   }
 
+  async listSubscriptionCatalog(token: string) {
+    return this.request<AdminSubscriptionCatalog>("/v1/admin/subscriptions/plans", {}, token);
+  }
+
+  async updateSubscriptionPlan(
+    token: string,
+    planKey: SellablePlanKey,
+    data: UpdateSubscriptionPlanInput,
+  ) {
+    return this.request<{ plan: AdminSubscriptionPlan; features: SubscriptionFeatureCatalogItem[] }>(
+      `/v1/admin/subscriptions/plans/${planKey}`,
+      { method: "PATCH", body: JSON.stringify(data) },
+      token,
+    );
+  }
+
+  async updateSubscriptionPlanFeatures(
+    token: string,
+    planKey: SellablePlanKey,
+    data: UpdatePlanFeaturesInput,
+  ) {
+    return this.request<{ plan: AdminSubscriptionPlan; features: SubscriptionFeatureCatalogItem[] }>(
+      `/v1/admin/subscriptions/plans/${planKey}/features`,
+      { method: "PUT", body: JSON.stringify(data) },
+      token,
+    );
+  }
+
+  async updateSubscriptionPlanPrices(
+    token: string,
+    planKey: SellablePlanKey,
+    data: UpdatePlanPricesInput,
+  ) {
+    return this.request<{ plan: AdminSubscriptionPlan; features: SubscriptionFeatureCatalogItem[] }>(
+      `/v1/admin/subscriptions/plans/${planKey}/prices`,
+      { method: "PUT", body: JSON.stringify(data) },
+      token,
+    );
+  }
+
+  async updateSubscriptionUsageLimit(
+    token: string,
+    planKey: SellablePlanKey,
+    data: UpdateUsageLimitInput,
+  ) {
+    return this.request<{ plan: AdminSubscriptionPlan; features: SubscriptionFeatureCatalogItem[] }>(
+      `/v1/admin/subscriptions/plans/${planKey}/limits`,
+      { method: "PUT", body: JSON.stringify(data) },
+      token,
+    );
+  }
+
   async getAiOverview(token: string) {
     return this.request<AiOverview>("/v1/admin/ai/overview", {}, token);
+  }
+
+  async getObservabilityOverview(token: string, range: { from?: string; to?: string } = {}) {
+    const qs = new URLSearchParams();
+    if (range.from) qs.set("from", range.from);
+    if (range.to) qs.set("to", range.to);
+    return this.request<TraceOverview>(`/v1/admin/observability/overview?${qs}`, {}, token);
+  }
+
+  async listTraceExecutions(token: string, filters: TraceExecutionFilters = {}) {
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value === undefined || value === null || value === "" || value === false) continue;
+      qs.set(key, String(value));
+    }
+    return this.request<TraceExecutionPage>(`/v1/admin/observability/executions?${qs}`, {}, token);
+  }
+
+  async getTraceExecution(token: string, executionId: string) {
+    return this.request<TraceExecutionDetail>(
+      `/v1/admin/observability/executions/${encodeURIComponent(executionId)}`,
+      {},
+      token,
+    );
+  }
+
+  async getTraceSpanPayload(token: string, spanId: string) {
+    return this.request<TracePayload>(
+      `/v1/admin/observability/spans/${encodeURIComponent(spanId)}/payload`,
+      {},
+      token,
+    );
+  }
+
+  async getTraceExecutionPayload(token: string, executionId: string) {
+    return this.request<TracePayload>(
+      `/v1/admin/observability/executions/${encodeURIComponent(executionId)}/payload`,
+      {},
+      token,
+    );
+  }
+
+  async getTraceFailures(token: string, range: { from?: string; to?: string } = {}) {
+    const qs = new URLSearchParams();
+    if (range.from) qs.set("from", range.from);
+    if (range.to) qs.set("to", range.to);
+    return this.request<TraceFailures>(`/v1/admin/observability/failures?${qs}`, {}, token);
   }
 
   async getSettings(token: string) {

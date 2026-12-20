@@ -5,7 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { planLabel } from "@/lib/utils";
 
 export function PlanBadge({ plan }: { plan: UserPlan }) {
-  const variant = plan === "pro" ? "tier-pro" : plan === "plus" ? "success" : "default";
+  const variant =
+    plan === "premium"
+      ? "tier-pro"
+      : plan === "pro" || plan === "plus"
+        ? "success"
+        : "default";
   return <Badge variant={variant}>{planLabel(plan)}</Badge>;
 }
 

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Ban, KeyRound, Pencil, Trash2 } from "lucide-react";
+import { Ban, Eye, EyeOff, KeyRound, Pencil, Trash2 } from "lucide-react";
 import type { User } from "@/types/api";
 import { apiClient } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -69,9 +69,27 @@ export function AdminActions({
     );
   };
 
+  const canViewPayloads = (admin.adminPermissions ?? []).includes("ai_payloads");
+  const togglePayloadAccess = () =>
+    run(
+      () =>
+        apiClient.updateAdmin(accessToken, admin.id, {
+          adminPermissions: canViewPayloads
+            ? (admin.adminPermissions ?? []).filter((p) => p !== "ai_payloads")
+            : [...(admin.adminPermissions ?? []), "ai_payloads"],
+        }),
+      canViewPayloads ? "AI payload access revoked" : "AI payload access granted",
+    );
+
   return (
     <>
       <div className="flex items-center justify-end gap-1">
+        <ActionIcon
+          label={canViewPayloads ? "Revoke AI payload access" : "Grant AI payload access"}
+          onClick={togglePayloadAccess}
+        >
+          {canViewPayloads ? <EyeOff /> : <Eye />}
+        </ActionIcon>
         <ActionIcon label="Edit details" onClick={() => setMode("edit")}>
           <Pencil />
         </ActionIcon>

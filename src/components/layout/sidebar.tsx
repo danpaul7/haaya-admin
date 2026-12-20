@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
+  CreditCard,
   Cpu,
   HeartPulse,
   LayoutDashboard,
   LogOut,
   Shield,
+  SlidersHorizontal,
+  Sparkles,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,10 +20,21 @@ const statusUrl =
   process.env.NEXT_PUBLIC_STATUS_URL ||
   `${(process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4101").replace(/\/$/, "")}/status`;
 
-const items = [
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  external?: boolean;
+};
+
+const items: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/users", label: "Users", icon: Users },
+  { href: "/subscriptions/plans", label: "Plans", icon: CreditCard },
+  { href: "/subscriptions/features", label: "Features", icon: SlidersHorizontal },
+  { href: "/subscriptions/pricing", label: "Pricing", icon: Sparkles },
   { href: "/ai", label: "AI Usage", icon: Cpu },
+  { href: "/observability", label: "AI Observability", icon: Activity },
   { href: "/admins", label: "Admins", icon: Shield },
   {
     href: statusUrl,

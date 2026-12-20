@@ -116,7 +116,7 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
         </div>
         <div className="flex flex-wrap gap-2">
           {user.status !== "deleted"
-            ? (["free", "plus", "pro"] as UserPlan[]).map((plan) => (
+            ? (["free", "pro", "premium"] as UserPlan[]).map((plan) => (
                 <Button
                   key={plan}
                   size="sm"

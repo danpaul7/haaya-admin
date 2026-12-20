@@ -61,6 +61,11 @@ export function AdminsTable({
               </td>
               <td className="px-4 py-3">
                 <StatusBadge status={admin.status} />
+                {admin.adminPermissions?.includes("ai_payloads") ? (
+                  <span className="ml-1.5 rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-medium text-violet-700">
+                    AI payloads
+                  </span>
+                ) : null}
               </td>
               <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                 {formatRelative(admin.lastActiveAt)}

@@ -53,7 +53,9 @@ export function initials(name?: string) {
 }
 
 export function planLabel(plan: UserPlan) {
-  return plan === "pro" ? "Pro" : plan === "plus" ? "Plus" : "Free";
+  if (plan === "premium") return "Premium";
+  if (plan === "pro" || plan === "plus") return "Pro";
+  return "Free";
 }
 
 export const ACTIVITY_LABELS: Record<ActivityType, string> = {
