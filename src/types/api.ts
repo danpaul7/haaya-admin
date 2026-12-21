@@ -156,6 +156,8 @@ export interface AdminStats {
   aiJobsThisWeek: number;
   aiJobsTotal: number;
   aiFailedToday: number;
+  aiEstimatedCostUsd?: number;
+  avgMonthlyAiCostPerUserUsd?: number;
   loginsToday: number;
   signupsByDay: DayCount[];
   aiJobsByDay: DayCount[];
@@ -200,6 +202,8 @@ export interface AiUsage {
     completionTokens: number;
     totalTokens: number;
   };
+  estimatedCostUsd?: number;
+  avgMonthlyCostUsd?: number;
   aiDailyLimit: number | null;
   recentCalls: AiUsageCall[];
 }

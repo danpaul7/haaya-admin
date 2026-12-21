@@ -18,6 +18,11 @@ import { ActivityFeed } from "@/components/shared/activity-feed";
 import { apiClient } from "@/lib/api-client";
 import { formatDate, formatRelative, initials, planLabel, userName } from "@/lib/utils";
 
+function formatUsd(value: number) {
+  if (value > 0 && value < 0.01) return `$${value.toFixed(4)}`;
+  return `$${value.toFixed(2)}`;
+}
+
 function ageYearsFromDob(dob?: string) {
   if (!dob) return undefined;
   const parsed = new Date(dob.includes("T") ? dob : `${dob}T00:00:00`);
@@ -376,7 +381,7 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
         </TabsContent>
 
         <TabsContent value="ai">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {[
               { label: "All time", value: aiUsage.total },
               { label: "Today", value: aiUsage.today },
@@ -385,11 +390,19 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
                 label: "Tokens",
                 value: (aiUsage.tokens?.totalTokens ?? 0).toLocaleString(),
               },
+              {
+                label: "Avg monthly cost",
+                value: `${formatUsd(aiUsage.avgMonthlyCostUsd ?? 0)}/mo`,
+                hint: `Total ${formatUsd(aiUsage.estimatedCostUsd ?? 0)}`,
+              },
             ].map((stat) => (
               <Card key={stat.label}>
                 <CardContent className="p-5">
                   <p className="text-xs uppercase tracking-wider text-muted-foreground">{stat.label}</p>
                   <p className="mt-2 text-2xl font-semibold tracking-tight">{stat.value}</p>
+                  {"hint" in stat && stat.hint && (
+                    <p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>
+                  )}
                 </CardContent>
               </Card>
             ))}

@@ -10,6 +10,11 @@ import { PlanBadge, StatusBadge } from "@/components/shared/plan-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatRelative, userName } from "@/lib/utils";
 
+function formatUsd(value: number) {
+  if (value > 0 && value < 0.01) return `$${value.toFixed(4)}`;
+  return `$${value.toFixed(2)}`;
+}
+
 export default async function DashboardPage() {
   const session = await requireAdminSession();
   const loaded = await loadAdmin(async () => apiClient.getStats(session.accessToken));
@@ -35,7 +40,7 @@ export default async function DashboardPage() {
       <Header title="Dashboard" description="Live pulse of Haaya Nutrition users, plans, and AI." />
       <PageMotion>
         <div className="space-y-6 p-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <KpiCard
               label="Users"
               value={stats.totalUsers}
@@ -63,6 +68,13 @@ export default async function DashboardPage() {
               hint={`${stats.aiJobsThisWeek} this week · ${stats.aiFailedToday ?? 0} failed`}
               series={stats.aiJobsByDay}
               delay={0.2}
+            />
+            <KpiCard
+              label="Avg monthly AI / user"
+              value={formatUsd(stats.avgMonthlyAiCostPerUserUsd ?? 0)}
+              hint={`Total ${formatUsd(stats.aiEstimatedCostUsd ?? 0)} all time`}
+              delay={0.26}
+              accent="teal"
             />
           </div>
 
