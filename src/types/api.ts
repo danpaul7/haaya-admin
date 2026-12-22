@@ -1,7 +1,7 @@
 export type UserRole = "user" | "admin";
 export type UserStatus = "active" | "suspended" | "deleted";
 export type UserPlan = "free" | "plus" | "pro" | "premium";
-export type SellablePlanKey = "premium";
+export type SellablePlanKey = "free" | "premium";
 export type BillingDuration = "monthly" | "quarterly" | "six_month" | "yearly";
 export type ActivityType =
   | "signup"
@@ -343,6 +343,7 @@ export interface SubscriptionPlanPrice {
   billingDuration: BillingDuration;
   amount: number;
   currency: string;
+  appStoreProductId?: string | null;
 }
 
 export interface SubscriptionUsageLimit {
@@ -402,7 +403,7 @@ export interface UpdatePlanPricesInput {
 export interface UpdateUsageLimitInput {
   featureKey?: string;
   limitValue: number;
-  resetPeriod?: "monthly";
+  resetPeriod?: "daily" | "monthly";
 }
 
 export interface SystemSettings {
@@ -640,4 +641,27 @@ export interface TraceExecutionFilters {
   from?: string;
   to?: string;
   failedOnly?: boolean;
+}
+
+export type ChatReportStatus = "open" | "resolved";
+
+export interface ChatReport {
+  id: string;
+  userId: string;
+  userEmail: string | null;
+  conversationId: string;
+  messageId: string;
+  reason: "inaccurate" | "unsafe" | "not_helpful" | "other";
+  note: string | null;
+  messageContent: string;
+  status: ChatReportStatus;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface PaginatedChatReports {
+  items: ChatReport[];
+  total: number;
+  page: number;
+  limit: number;
 }

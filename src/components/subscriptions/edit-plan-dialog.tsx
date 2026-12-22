@@ -29,6 +29,9 @@ export function EditPlanDialog({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const scanLimit = plan.usageLimits.find((l) => l.featureKey === "food_scan");
+  const resetPeriod: "daily" | "monthly" =
+    scanLimit?.resetPeriod === "monthly" || (!scanLimit && plan.planKey !== "free") ? "monthly" : "daily";
   const [form, setForm] = useState({
     displayName: plan.displayName,
     description: plan.description,
@@ -37,9 +40,7 @@ export function EditPlanDialog({
     displayOrder: String(plan.displayOrder),
     isActive: plan.isActive,
     isPublished: plan.isPublished,
-    scanLimit: String(
-      plan.usageLimits.find((l) => l.featureKey === "food_scan")?.limitValue ?? 70,
-    ),
+    scanLimit: String(scanLimit?.limitValue ?? ""),
   });
 
   const submit = async (e: FormEvent) => {
@@ -62,7 +63,7 @@ export function EditPlanDialog({
         await apiClient.updateSubscriptionUsageLimit(accessToken, plan.planKey, {
           featureKey: "food_scan",
           limitValue,
-          resetPeriod: "monthly",
+          resetPeriod,
         });
       }
       toast.success("Plan updated");
@@ -86,7 +87,9 @@ export function EditPlanDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit {plan.displayName}</DialogTitle>
-          <DialogDescription>Update catalog metadata and monthly scan allowance.</DialogDescription>
+          <DialogDescription>
+            Update catalog metadata and the food scan allowance. Leave scans empty for unlimited.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
@@ -139,11 +142,14 @@ export function EditPlanDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="scanLimit">Monthly food scans</Label>
+              <Label htmlFor="scanLimit">
+                {resetPeriod === "daily" ? "Food scans per day" : "Food scans per month"}
+              </Label>
               <Input
                 id="scanLimit"
                 type="number"
                 min={1}
+                placeholder="Unlimited"
                 value={form.scanLimit}
                 onChange={(e) => setForm((f) => ({ ...f, scanLimit: e.target.value }))}
               />

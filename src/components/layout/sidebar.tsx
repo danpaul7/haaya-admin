@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   CreditCard,
+  Flag,
   Cpu,
   HeartPulse,
   LayoutDashboard,
@@ -35,6 +36,7 @@ const items: NavItem[] = [
   { href: "/subscriptions/pricing", label: "Pricing", icon: Sparkles },
   { href: "/ai", label: "AI Usage", icon: Cpu },
   { href: "/observability", label: "AI Observability", icon: Activity },
+  { href: "/reports", label: "Chat Reports", icon: Flag },
   { href: "/admins", label: "Admins", icon: Shield },
   {
     href: statusUrl,

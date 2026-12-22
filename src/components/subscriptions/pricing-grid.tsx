@@ -29,11 +29,12 @@ function priceKey(planKey: SellablePlanKey, duration: BillingDuration) {
 
 export function PricingGrid({
   accessToken,
-  plans,
+  plans: allPlans,
 }: {
   accessToken: string;
   plans: AdminSubscriptionPlan[];
 }) {
+  const plans = useMemo(() => allPlans.filter((plan) => plan.planKey !== "free"), [allPlans]);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -94,6 +95,10 @@ export function PricingGrid({
 
   return (
     <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Reference amounts only. The iOS app charges and shows Apple&apos;s localized App Store price
+        for each product; change real prices in App Store Connect.
+      </p>
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-muted/40 text-muted-foreground">
@@ -109,7 +114,12 @@ export function PricingGrid({
           <tbody>
             {DURATIONS.map((duration) => (
               <tr key={duration.key} className="border-t border-border">
-                <td className="px-4 py-3 font-medium">{duration.label}</td>
+                <td className="px-4 py-3">
+                  <div className="font-medium">{duration.label}</div>
+                  <div className="font-mono text-xs text-muted-foreground">
+                    {plans[0]?.prices.find((p) => p.billingDuration === duration.key)?.appStoreProductId ?? ""}
+                  </div>
+                </td>
                 {plans.map((plan) => {
                   const key = priceKey(plan.planKey, duration.key);
                   return (

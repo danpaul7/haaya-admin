@@ -3,6 +3,9 @@ import type {
   AdminSubscriptionCatalog,
   AdminSubscriptionPlan,
   AiOverview,
+  ChatReport,
+  ChatReportStatus,
+  PaginatedChatReports,
   TraceExecutionDetail,
   TraceExecutionFilters,
   TraceExecutionPage,
@@ -326,6 +329,25 @@ class ApiClient {
         method: "PATCH",
         body: JSON.stringify(data),
       },
+      token,
+    );
+  }
+
+  async listChatReports(
+    token: string,
+    params: { page?: number; status?: ChatReportStatus; limit?: number } = {},
+  ) {
+    const qs = new URLSearchParams();
+    if (params.page) qs.set("page", String(params.page));
+    if (params.limit) qs.set("limit", String(params.limit));
+    if (params.status) qs.set("status", params.status);
+    return this.request<PaginatedChatReports>(`/v1/admin/chat-reports?${qs}`, {}, token);
+  }
+
+  async updateChatReport(token: string, id: string, status: ChatReportStatus) {
+    return this.request<ChatReport>(
+      `/v1/admin/chat-reports/${encodeURIComponent(id)}`,
+      { method: "PATCH", body: JSON.stringify({ status }) },
       token,
     );
   }
