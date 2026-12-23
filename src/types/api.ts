@@ -260,6 +260,64 @@ export interface AiModelStats {
   estimatedCostUsd: number;
 }
 
+export type SalesBillingDuration = "monthly" | "quarterly" | "six_month" | "yearly";
+
+export interface SalesOverview {
+  generatedAt: string;
+  includeSandbox: boolean;
+  currency: "INR";
+  totals: {
+    activeSubscribers: number;
+    totalUsers: number;
+    freeUsers: number;
+    grossRevenueInr: number;
+    mrrInr: number;
+    arpuInr: number;
+    newSubscriptionsLast30: number;
+  };
+  plans: Array<{
+    billingDuration: SalesBillingDuration;
+    productId: string | null;
+    months: number;
+    priceInr: number;
+    subscribers: number;
+    grossRevenueInr: number;
+    mrrInr: number;
+  }>;
+  statusBreakdown: {
+    active: number;
+    grace_period: number;
+    billing_retry: number;
+    expired: number;
+    revoked: number;
+  };
+  aiCost: {
+    allTimeUsd: number;
+    last30Usd: number;
+    last30PremiumUsd: number;
+    last30FreeUsd: number;
+    allTimePremiumUsd: number;
+    allTimeFreeUsd: number;
+    premiumUsersWithAi: number;
+    freeUsersWithAi: number;
+    perPremiumUserLast30Usd: number;
+    perFreeUserLast30Usd: number;
+  };
+  series: Array<{ date: string; newSubscriptions: number; aiCostUsd: number }>;
+  topUsers: Array<{
+    userId: string;
+    email: string | null;
+    displayName: string | null;
+    plan: "premium" | "free";
+    billingDuration: SalesBillingDuration | null;
+    mrrInr: number;
+    aiCostUsd: number;
+    aiCostLast30Usd: number;
+    aiCalls: number;
+    tokens: number;
+  }>;
+}
+
 export interface AiOverview {
   total: number;
   today: number;

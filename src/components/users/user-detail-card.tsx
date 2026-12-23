@@ -121,7 +121,7 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
         </div>
         <div className="flex flex-wrap gap-2">
           {user.status !== "deleted"
-            ? (["free", "pro", "premium"] as UserPlan[]).map((plan) => (
+            ? (["free", "premium"] as UserPlan[]).map((plan) => (
                 <Button
                   key={plan}
                   size="sm"
@@ -350,7 +350,7 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
                 <span className="text-sm text-muted-foreground">Assigned {formatRelative(user.updatedAt)}</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Use the plan buttons in the header to move this member between Free, Plus, and Pro.
+                Use the plan buttons in the header to move this member between Free and Premium.
               </p>
             </CardContent>
           </Card>

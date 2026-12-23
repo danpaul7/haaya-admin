@@ -11,8 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Shield,
-  SlidersHorizontal,
-  Sparkles,
+  TrendingUp,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,8 +31,7 @@ const items: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/users", label: "Users", icon: Users },
   { href: "/subscriptions/plans", label: "Plans", icon: CreditCard },
-  { href: "/subscriptions/features", label: "Features", icon: SlidersHorizontal },
-  { href: "/subscriptions/pricing", label: "Pricing", icon: Sparkles },
+  { href: "/sales", label: "Sales", icon: TrendingUp },
   { href: "/ai", label: "AI Usage", icon: Cpu },
   { href: "/observability", label: "AI Observability", icon: Activity },
   { href: "/reports", label: "Chat Reports", icon: Flag },

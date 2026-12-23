@@ -6,6 +6,7 @@ import type {
   ChatReport,
   ChatReportStatus,
   PaginatedChatReports,
+  SalesOverview,
   TraceExecutionDetail,
   TraceExecutionFilters,
   TraceExecutionPage,
@@ -57,7 +58,7 @@ class ApiClient {
     token?: string,
   ): Promise<T> {
     const headers: Record<string, string> = {
-      "Content-Type": "application/json",
+      ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(options.headers as Record<string, string>),
     };
 
@@ -269,6 +270,12 @@ class ApiClient {
 
   async getAiOverview(token: string) {
     return this.request<AiOverview>("/v1/admin/ai/overview", {}, token);
+  }
+
+  async getSalesOverview(token: string, options: { includeSandbox?: boolean } = {}) {
+    const qs = new URLSearchParams();
+    if (options.includeSandbox) qs.set("includeSandbox", "true");
+    return this.request<SalesOverview>(`/v1/admin/sales/overview?${qs}`, {}, token);
   }
 
   async getObservabilityOverview(token: string, range: { from?: string; to?: string } = {}) {
