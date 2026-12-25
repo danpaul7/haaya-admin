@@ -6,7 +6,8 @@
     "dev": "next dev --port 4100",
     "build": "next build",
     "start": "next start --port 4100",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
@@ -41,6 +42,7 @@
     "eslint": "^9.32.0",
     "eslint-config-next": "^15.2.0",
     "tailwindcss": "^4.0.9",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -14,6 +14,7 @@ import type {
   TraceOverview,
   TracePayload,
   CreateAdminInput,
+  CreateAdminResult,
   CreateUserInput,
   PaginatedActivity,
   PaginatedUsers,
@@ -103,6 +104,13 @@ class ApiClient {
     });
   }
 
+  async logout(refreshToken: string) {
+    return this.request<{ ok: boolean }>("/v1/auth/logout", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken }),
+    });
+  }
+
   async getStats(token: string) {
     return this.request<AdminStats>("/v1/admin/stats", {}, token);
   }
@@ -176,7 +184,7 @@ class ApiClient {
   }
 
   async createAdmin(token: string, data: CreateAdminInput) {
-    return this.request<User>(
+    return this.request<CreateAdminResult>(
       "/v1/admin/admins",
       {
         method: "POST",

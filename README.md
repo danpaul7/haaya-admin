@@ -12,6 +12,8 @@ npm run dev    # http://localhost:4100
 
 Login with the admin credentials configured in the backend (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
 
+Read-only **AI Admin** accounts sign in on the same page. They see aggregate dashboard, sales, AI usage, and observability only. Create them from **Admins** as the root admin. The generated password appears once in a popup and cannot be changed later. See `docs/AI_ADMIN.md`.
+
 ## Environment
 
 | Variable | Description |

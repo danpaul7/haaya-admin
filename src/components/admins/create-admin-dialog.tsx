@@ -22,44 +22,55 @@ export function CreateAdminDialog({ accessToken }: { accessToken: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [created, setCreated] = useState<{ email: string; password: string; name: string } | null>(
-    null,
-  );
+  const [created, setCreated] = useState<{
+    email: string;
+    password: string;
+    name: string;
+    role: "admin" | "ai_admin";
+  } | null>(null);
   const [form, setForm] = useState({
     displayName: "",
     email: "",
     password: "",
     confirm: "",
+    role: "admin" as "admin" | "ai_admin",
   });
 
   const reset = () => {
-    setForm({ displayName: "", email: "", password: "", confirm: "" });
+    setForm({ displayName: "", email: "", password: "", confirm: "", role: "admin" });
     setCreated(null);
     setLoading(false);
   };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (form.password !== form.confirm) {
+    const aiAdmin = form.role === "ai_admin";
+    if (!aiAdmin && form.password !== form.confirm) {
       toast.error("Passwords do not match");
       return;
     }
-    if (form.password.length < 8) {
+    if (!aiAdmin && form.password.length < 8) {
       toast.error("Password must be at least 8 characters");
       return;
     }
 
     setLoading(true);
     try {
-      await apiClient.createAdmin(accessToken, {
+      const createdAdmin = await apiClient.createAdmin(accessToken, {
         displayName: form.displayName.trim(),
         email: form.email.trim(),
-        password: form.password,
+        ...(aiAdmin ? {} : { password: form.password }),
+        role: form.role,
       });
+      const password = aiAdmin ? createdAdmin.initialPassword : form.password;
+      if (!password) {
+        throw new Error("The account was created, but the one-time password was not returned.");
+      }
       setCreated({
         name: form.displayName.trim(),
         email: form.email.trim(),
-        password: form.password,
+        password,
+        role: form.role,
       });
       toast.success("Admin account created");
       router.refresh();
@@ -99,6 +110,9 @@ export function CreateAdminDialog({ accessToken }: { accessToken: string }) {
               <DialogTitle>Share these credentials</DialogTitle>
               <DialogDescription>
                 {created.name} can sign in at the admin login with the email and password below.
+                {created.role === "ai_admin"
+                  ? " This password is shown once and cannot be changed later."
+                  : ""}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3 rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm">
@@ -131,7 +145,7 @@ export function CreateAdminDialog({ accessToken }: { accessToken: string }) {
             <DialogHeader>
               <DialogTitle>Add admin</DialogTitle>
               <DialogDescription>
-                Create a console login. They will use this email and password on the sign-in page.
+                Create a console login. Full admins keep existing access. AI Admin is read-only aggregate analytics and gets a one-time generated password.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
@@ -145,6 +159,20 @@ export function CreateAdminDialog({ accessToken }: { accessToken: string }) {
               />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="admin-role">Role</Label>
+              <select
+                id="admin-role"
+                className="flex h-9 w-full rounded-md border border-border bg-transparent px-3 text-sm"
+                value={form.role}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, role: e.target.value === "ai_admin" ? "ai_admin" : "admin" }))
+                }
+              >
+                <option value="admin">Admin</option>
+                <option value="ai_admin">AI Admin (read-only analytics)</option>
+              </select>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="admin-email">Email</Label>
               <Input
                 id="admin-email"
@@ -156,31 +184,40 @@ export function CreateAdminDialog({ accessToken }: { accessToken: string }) {
                 placeholder="jordan@haaya.nutrition"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="admin-password">Password</Label>
-              <Input
-                id="admin-password"
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                value={form.password}
-                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                placeholder="At least 8 characters"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="admin-confirm">Confirm password</Label>
-              <Input
-                id="admin-confirm"
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                value={form.confirm}
-                onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
-              />
-            </div>
+            {form.role === "ai_admin" ? (
+              <p className="text-sm text-muted-foreground">
+                A password is generated automatically and shown once after the account is created.
+                It cannot be changed later.
+              </p>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="admin-password">Password</Label>
+                  <Input
+                    id="admin-password"
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={form.password}
+                    onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                    placeholder="At least 8 characters"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="admin-confirm">Confirm password</Label>
+                  <Input
+                    id="admin-confirm"
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={form.confirm}
+                    onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
+                  />
+                </div>
+              </>
+            )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel

@@ -58,7 +58,13 @@ const tooltipStyle = {
   boxShadow: "0 8px 24px rgba(24,24,27,0.08)",
 };
 
-export function SalesDashboard({ data }: { data: SalesOverview }) {
+export function SalesDashboard({
+  data,
+  aggregateOnly = false,
+}: {
+  data: SalesOverview;
+  aggregateOnly?: boolean;
+}) {
   const [rate, setRate] = useState(DEFAULT_USD_INR);
   const [rateInput, setRateInput] = useState(String(DEFAULT_USD_INR));
 
@@ -372,6 +378,7 @@ export function SalesDashboard({ data }: { data: SalesOverview }) {
         </Card>
       </div>
 
+      {aggregateOnly ? null : (
       <Card>
         <CardHeader>
           <CardTitle>Highest AI cost users</CardTitle>
@@ -429,6 +436,7 @@ export function SalesDashboard({ data }: { data: SalesOverview }) {
           )}
         </CardContent>
       </Card>
+      )}
 
       <p className="text-xs text-muted-foreground">
         Gross figures use App Store list prices and exclude Apple's commission and taxes. AI cost is

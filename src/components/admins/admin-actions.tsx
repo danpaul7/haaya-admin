@@ -70,6 +70,7 @@ export function AdminActions({
   };
 
   const canViewPayloads = (admin.adminPermissions ?? []).includes("ai_payloads");
+  const canHoldPayloadAccess = admin.role !== "ai_admin";
   const togglePayloadAccess = () =>
     run(
       () =>
@@ -84,18 +85,22 @@ export function AdminActions({
   return (
     <>
       <div className="flex items-center justify-end gap-1">
-        <ActionIcon
-          label={canViewPayloads ? "Revoke AI payload access" : "Grant AI payload access"}
-          onClick={togglePayloadAccess}
-        >
-          {canViewPayloads ? <EyeOff /> : <Eye />}
-        </ActionIcon>
+        {canHoldPayloadAccess ? (
+          <ActionIcon
+            label={canViewPayloads ? "Revoke AI payload access" : "Grant AI payload access"}
+            onClick={togglePayloadAccess}
+          >
+            {canViewPayloads ? <EyeOff /> : <Eye />}
+          </ActionIcon>
+        ) : null}
         <ActionIcon label="Edit details" onClick={() => setMode("edit")}>
           <Pencil />
         </ActionIcon>
-        <ActionIcon label="Set password" onClick={() => setMode("password")}>
-          <KeyRound />
-        </ActionIcon>
+        {admin.role === "ai_admin" ? null : (
+          <ActionIcon label="Set password" onClick={() => setMode("password")}>
+            <KeyRound />
+          </ActionIcon>
+        )}
         <ActionIcon
           label={admin.status === "active" ? "Suspend" : "Reactivate"}
           disabled={isSelf}

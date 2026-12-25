@@ -17,11 +17,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { initials } from "@/lib/utils";
 import { MaintenanceToggle } from "@/components/layout/maintenance-toggle";
+import { isFullAdminRole } from "@/lib/roles";
 
 export function Header({ title, description }: { title: string; description?: string }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const fullAdmin = status === "authenticated" && isFullAdminRole(session?.user?.role);
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-white/80 px-6 backdrop-blur-sm">
@@ -30,27 +32,31 @@ export function Header({ title, description }: { title: string; description?: st
         {description && <p className="truncate text-xs text-muted-foreground">{description}</p>}
       </div>
 
-      <form
-        className="hidden max-w-sm flex-1 md:block"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const q = query.trim();
-          router.push(q ? `/users?search=${encodeURIComponent(q)}` : "/users");
-        }}
-      >
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search users…"
-            className="pl-9"
-          />
-        </div>
-      </form>
+      {fullAdmin ? (
+        <form
+          className="hidden max-w-sm flex-1 md:block"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = query.trim();
+            router.push(q ? `/users?search=${encodeURIComponent(q)}` : "/users");
+          }}
+        >
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search users…"
+              className="pl-9"
+            />
+          </div>
+        </form>
+      ) : (
+        <div className="hidden flex-1 md:block" />
+      )}
 
       <div className="flex shrink-0 items-center gap-3">
-        <MaintenanceToggle />
+        {fullAdmin ? <MaintenanceToggle /> : null}
         <DropdownMenu>
           <DropdownMenuTrigger className="flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
             <Avatar className="h-8 w-8">

@@ -11,3 +11,7 @@ export class ApiError extends Error {
 export function isUnauthorized(err: unknown) {
   return err instanceof ApiError && err.status === 401;
 }
+
+export function isForbidden(err: unknown) {
+  return err instanceof ApiError && err.status === 403;
+}

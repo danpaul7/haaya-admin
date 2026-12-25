@@ -1,4 +1,4 @@
-export type UserRole = "user" | "admin";
+export type UserRole = "user" | "admin" | "ai_admin";
 export type UserStatus = "active" | "suspended" | "deleted";
 export type UserPlan = "free" | "plus" | "pro" | "premium";
 export type SellablePlanKey = "free" | "premium";
@@ -128,8 +128,13 @@ export interface UpdateUserInput {
 export interface CreateAdminInput {
   displayName: string;
   email: string;
-  password: string;
+  password?: string;
+  role?: "admin" | "ai_admin";
 }
+
+export type CreateAdminResult = User & {
+  initialPassword?: string;
+};
 
 export type AdminPermission = "ai_payloads";
 
@@ -152,6 +157,8 @@ export interface AdminStats {
   activeToday: number;
   suspendedUsers: number;
   planBreakdown: { free: number; plus: number; pro: number };
+  freeUsers?: number;
+  paidUsers?: number;
   aiJobsToday: number;
   aiJobsThisWeek: number;
   aiJobsTotal: number;

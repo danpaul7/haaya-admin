@@ -40,7 +40,13 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
-export function ObservabilityOverview({ data }: { data: TraceOverview }) {
+export function ObservabilityOverview({
+  data,
+  aggregateOnly = false,
+}: {
+  data: TraceOverview;
+  aggregateOnly?: boolean;
+}) {
   const t = data.totals;
   const failedTotal = t.failed + t.timeout + t.partial + t.cancelled;
   const series = data.series.map((row) => ({
@@ -174,12 +180,16 @@ export function ObservabilityOverview({ data }: { data: TraceOverview }) {
                 {data.byOperation.map((row) => (
                   <tr key={row.operation} className="border-b border-border/60 last:border-0">
                     <td className="px-5 py-2">
-                      <Link
-                        className="hover:underline"
-                        href={`/observability/executions?operation=${encodeURIComponent(row.operation)}`}
-                      >
-                        {operationLabel(row.operation)}
-                      </Link>
+                      {aggregateOnly ? (
+                        operationLabel(row.operation)
+                      ) : (
+                        <Link
+                          className="hover:underline"
+                          href={`/observability/executions?operation=${encodeURIComponent(row.operation)}`}
+                        >
+                          {operationLabel(row.operation)}
+                        </Link>
+                      )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">{row.count}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{(row.failureRate * 100).toFixed(1)}%</td>
@@ -219,9 +229,13 @@ export function ObservabilityOverview({ data }: { data: TraceOverview }) {
                 {data.byModel.map((row) => (
                   <tr key={row.model} className="border-b border-border/60 last:border-0">
                     <td className="px-5 py-2 font-mono text-xs">
-                      <Link className="hover:underline" href={`/observability/executions?model=${encodeURIComponent(row.model)}`}>
-                        {row.model}
-                      </Link>
+                      {aggregateOnly ? (
+                        row.model
+                      ) : (
+                        <Link className="hover:underline" href={`/observability/executions?model=${encodeURIComponent(row.model)}`}>
+                          {row.model}
+                        </Link>
+                      )}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">{row.calls}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{row.failed}</td>

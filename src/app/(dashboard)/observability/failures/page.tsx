@@ -11,6 +11,7 @@ import {
   formatTimestamp,
   rangeFromPreset,
 } from "@/components/observability/shared";
+import { isAiAdminRole } from "@/lib/roles";
 
 export default async function ObservabilityFailuresPage({
   searchParams,
@@ -23,6 +24,7 @@ export default async function ObservabilityFailuresPage({
   const loaded = await loadAdmin(() =>
     apiClient.getTraceFailures(session.accessToken, { from: range.from, to: range.to }),
   );
+  const aggregateOnly = isAiAdminRole(session.user.role);
 
   return (
     <>
@@ -30,7 +32,7 @@ export default async function ObservabilityFailuresPage({
         title="AI Observability"
         description="Failures grouped by stage, error type and normalised message."
       />
-      <ObservabilityTabs active="failures" />
+      <ObservabilityTabs active="failures" aggregateOnly={aggregateOnly} />
       <PageMotion>
         <div className="space-y-4 p-6">
           <div className="flex justify-end">
@@ -78,15 +80,19 @@ export default async function ObservabilityFailuresPage({
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex flex-col gap-0.5">
-                            {group.sampleExecutionIds.map((id) => (
-                              <Link
-                                key={id}
-                                href={`/observability/executions/${id}`}
-                                className="font-mono text-[11px] text-success hover:underline"
-                              >
-                                {id}
-                              </Link>
-                            ))}
+                            {aggregateOnly || group.sampleExecutionIds.length === 0 ? (
+                              <span className="text-[11px] text-muted-foreground">—</span>
+                            ) : (
+                              group.sampleExecutionIds.map((id) => (
+                                <Link
+                                  key={id}
+                                  href={`/observability/executions/${id}`}
+                                  className="font-mono text-[11px] text-success hover:underline"
+                                >
+                                  {id}
+                                </Link>
+                              ))
+                            )}
                           </div>
                         </td>
                       </tr>

@@ -5,6 +5,7 @@ import { PageMotion } from "@/components/motion/page-motion";
 import { ErrorBanner } from "@/components/shared/error-banner";
 import { ObservabilityOverview } from "@/components/observability/overview";
 import { ObservabilityTabs, RangePicker, rangeFromPreset } from "@/components/observability/shared";
+import { isAiAdminRole } from "@/lib/roles";
 
 export default async function ObservabilityPage({
   searchParams,
@@ -17,6 +18,7 @@ export default async function ObservabilityPage({
   const loaded = await loadAdmin(() =>
     apiClient.getObservabilityOverview(session.accessToken, { from: range.from, to: range.to }),
   );
+  const aggregateOnly = isAiAdminRole(session.user.role);
 
   return (
     <>
@@ -24,13 +26,17 @@ export default async function ObservabilityPage({
         title="AI Observability"
         description="Every AI execution: stages, models, latency, failures and estimated cost."
       />
-      <ObservabilityTabs active="overview" />
+      <ObservabilityTabs active="overview" aggregateOnly={aggregateOnly} />
       <PageMotion>
         <div className="space-y-4 p-6">
           <div className="flex justify-end">
             <RangePicker basePath="/observability" active={range.key} />
           </div>
-          {loaded.ok ? <ObservabilityOverview data={loaded.data} /> : <ErrorBanner message={loaded.error} />}
+          {loaded.ok ? (
+            <ObservabilityOverview data={loaded.data} aggregateOnly={aggregateOnly} />
+          ) : (
+            <ErrorBanner message={loaded.error} />
+          )}
         </div>
       </PageMotion>
     </>

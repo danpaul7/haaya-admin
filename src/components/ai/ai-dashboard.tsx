@@ -24,7 +24,7 @@ function tokens(value: number) {
   return value.toLocaleString();
 }
 
-export function AiDashboard({ data }: { data: AiOverview }) {
+export function AiDashboard({ data, aggregateOnly = false }: { data: AiOverview; aggregateOnly?: boolean }) {
   const chartData = data.byDay ?? [];
   const features = data.byFeatureStats?.length
     ? data.byFeatureStats
@@ -269,6 +269,8 @@ export function AiDashboard({ data }: { data: AiOverview }) {
         </Card>
       </div>
 
+      {aggregateOnly ? null : (
+      <>
       <Card>
         <CardHeader>
           <CardTitle>Top spenders</CardTitle>
@@ -392,6 +394,8 @@ export function AiDashboard({ data }: { data: AiOverview }) {
           )}
         </CardContent>
       </Card>
+      </>
+      )}
 
       {(data.pricing?.length ?? 0) > 0 && (
         <Card>

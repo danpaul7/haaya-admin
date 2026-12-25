@@ -124,11 +124,18 @@ const TABS = [
   { href: "/observability/failures", label: "Failures" },
 ];
 
-export function ObservabilityTabs({ active }: { active: "overview" | "executions" | "failures" }) {
-  const activeHref = TABS.find((tab) => tab.label.toLowerCase() === active)?.href;
+export function ObservabilityTabs({
+  active,
+  aggregateOnly = false,
+}: {
+  active: "overview" | "executions" | "failures";
+  aggregateOnly?: boolean;
+}) {
+  const tabs = aggregateOnly ? TABS.filter((tab) => tab.href !== "/observability/executions") : TABS;
+  const activeHref = tabs.find((tab) => tab.label.toLowerCase() === active)?.href;
   return (
     <div className="flex gap-1 border-b border-border px-6">
-      {TABS.map((tab) => (
+      {tabs.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}

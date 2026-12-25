@@ -9,6 +9,7 @@ import { ErrorBanner } from "@/components/shared/error-banner";
 import { PlanBadge, StatusBadge } from "@/components/shared/plan-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatRelative, userName } from "@/lib/utils";
+import { isAiAdminRole } from "@/lib/roles";
 
 function formatUsd(value: number) {
   if (value > 0 && value < 0.01) return `$${value.toFixed(4)}`;
@@ -33,7 +34,9 @@ export default async function DashboardPage() {
   }
 
   const stats = loaded.data;
-  const paid = stats.planBreakdown.plus + stats.planBreakdown.pro;
+  const aiAdmin = isAiAdminRole(session.user.role);
+  const paid = stats.paidUsers ?? stats.planBreakdown.plus + stats.planBreakdown.pro;
+  const free = stats.freeUsers ?? stats.planBreakdown.free;
 
   return (
     <>
@@ -50,8 +53,8 @@ export default async function DashboardPage() {
             />
             <KpiCard
               label="On Free"
-              value={stats.planBreakdown.free}
-              hint={`${paid} on Plus or Pro`}
+              value={aiAdmin ? free : stats.planBreakdown.free}
+              hint={aiAdmin ? `${paid} paid` : `${paid} on Plus or Pro`}
               delay={0.08}
               accent="violet"
             />
@@ -87,9 +90,11 @@ export default async function DashboardPage() {
                     suspended user{stats.suspendedUsers === 1 ? "" : "s"}
                   </span>
                 </p>
-                <Link href="/users?status=suspended" className="text-xs text-success hover:underline">
-                  Review
-                </Link>
+                {aiAdmin ? null : (
+                  <Link href="/users?status=suspended" className="text-xs text-success hover:underline">
+                    Review
+                  </Link>
+                )}
               </CardContent>
             </Card>
           )}
@@ -103,6 +108,17 @@ export default async function DashboardPage() {
             </div>
           </div>
 
+          {aiAdmin ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent signups</CardTitle>
+                <CardDescription>
+                  {stats.newUsersThisWeek} new account{stats.newUsersThisWeek === 1 ? "" : "s"} this week.
+                  Individual signup records are hidden for AI Admin.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <div>
@@ -153,6 +169,7 @@ export default async function DashboardPage() {
               </table>
             </CardContent>
           </Card>
+          )}
         </div>
       </PageMotion>
     </>

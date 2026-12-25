@@ -2,7 +2,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { ApiError, isUnauthorized } from "@/lib/api-error";
+import { ApiError, isForbidden, isUnauthorized } from "@/lib/api-error";
 
 export async function requireAdminSession() {
   const session = await getServerSession(authOptions);
@@ -19,6 +19,9 @@ export async function loadAdmin<T>(
     return { ok: true, data: await fn() };
   } catch (err) {
     if (isUnauthorized(err)) redirect("/login");
+    if (isForbidden(err)) {
+      return { ok: false, error: "You do not have permission to view this data." };
+    }
     if (options.notFoundOn404 && err instanceof ApiError && err.status === 404) {
       notFound();
     }

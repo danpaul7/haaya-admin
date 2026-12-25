@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   Activity,
   CreditCard,
@@ -15,6 +16,8 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { navHrefsForRole } from "@/lib/nav";
+import { isFullAdminRole } from "@/lib/roles";
 
 const statusUrl =
   process.env.NEXT_PUBLIC_STATUS_URL ||
@@ -51,6 +54,14 @@ function isActive(pathname: string, href: string) {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { data: session, status } = useSession();
+  const role = session?.user?.role;
+  const fullAdmin = status === "authenticated" && isFullAdminRole(role);
+  const allowed = new Set<string>(navHrefsForRole(fullAdmin ? "admin" : "ai_admin"));
+  const visible = items.filter((item) => {
+    if (item.external) return fullAdmin;
+    return allowed.has(item.href);
+  });
 
   return (
     <aside className="flex h-screen w-[200px] shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground shadow-[1px_0_0_rgba(24,24,27,0.02)]">
@@ -63,7 +74,7 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-2">
-        {items.map(({ href, label, icon: Icon, external }) => {
+        {visible.map(({ href, label, icon: Icon, external }) => {
           const active = !external && isActive(pathname, href);
           const className = cn(
             "flex items-center gap-2.5 rounded-md py-1.5 pl-3 pr-2 text-sm transition-colors",

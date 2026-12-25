@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/header";
 import { PageMotion } from "@/components/motion/page-motion";
 import { ErrorBanner } from "@/components/shared/error-banner";
 import { SalesDashboard } from "@/components/sales/sales-dashboard";
+import { isAiAdminRole } from "@/lib/roles";
 
 export default async function SalesPage({
   searchParams,
@@ -23,7 +24,11 @@ export default async function SalesPage({
       />
       <PageMotion>
         <div className="p-6">
-          {loaded.ok ? <SalesDashboard data={loaded.data} /> : <ErrorBanner message={loaded.error} />}
+          {loaded.ok ? (
+            <SalesDashboard data={loaded.data} aggregateOnly={isAiAdminRole(session.user.role)} />
+          ) : (
+            <ErrorBanner message={loaded.error} />
+          )}
         </div>
       </PageMotion>
     </>
