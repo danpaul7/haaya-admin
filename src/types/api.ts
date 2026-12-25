@@ -492,6 +492,18 @@ export interface ActivePresence {
   users: ActivePresenceUser[];
 }
 
+export interface WelcomeEmailSendResult {
+  delivered: boolean;
+  sentAt: string | null;
+  skippedReason: string | null;
+}
+
+export interface EmailPreview {
+  subject: string;
+  html: string;
+  text: string;
+}
+
 export interface UpdatePlanInput {
   name?: string;
   description?: string;

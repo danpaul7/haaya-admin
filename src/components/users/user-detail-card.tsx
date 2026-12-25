@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlanBadge, StatusBadge } from "@/components/shared/plan-badge";
 import { ActivityFeed } from "@/components/shared/activity-feed";
+import { WelcomeEmailDialog } from "@/components/users/welcome-email-dialog";
 import { apiClient } from "@/lib/api-client";
 import { formatDate, formatRelative, initials, planLabel, userName } from "@/lib/utils";
 
@@ -165,6 +166,14 @@ export function UserDetailView({ data, accessToken }: { data: UserDetail; access
             >
               Restore from trash
             </Button>
+          ) : null}
+          {user.status === "active" && user.role === "user" && user.email ? (
+            <WelcomeEmailDialog
+              accessToken={accessToken}
+              userId={user.id}
+              email={user.email}
+              displayName={user.displayName}
+            />
           ) : null}
           {user.status !== "deleted" && (
             <Button

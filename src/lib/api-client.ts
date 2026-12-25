@@ -33,6 +33,8 @@ import type {
   ActivePresence,
   User,
   UserDetail,
+  EmailPreview,
+  WelcomeEmailSendResult,
 } from "@/types/api";
 import { ApiError } from "@/lib/api-error";
 
@@ -169,6 +171,19 @@ class ApiClient {
 
   async deleteUser(token: string, id: string) {
     return this.request<User>(`/v1/admin/users/${id}`, { method: "DELETE" }, token);
+  }
+
+  async sendWelcomeEmail(token: string, id: string) {
+    return this.request<WelcomeEmailSendResult>(
+      `/v1/admin/users/${id}/welcome-email`,
+      { method: "POST" },
+      token,
+    );
+  }
+
+  async getWelcomeEmailPreview(token: string, name?: string) {
+    const qs = name ? `?${new URLSearchParams({ name })}` : "";
+    return this.request<EmailPreview>(`/v1/admin/emails/welcome/preview${qs}`, {}, token);
   }
 
   async listAdmins(
